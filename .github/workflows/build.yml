@@ -1,0 +1,92 @@
+name: Build RoboOlymp Theory (Android, Linux, Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: 'stable'
+      - name: Install Linux test deps
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev g++
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: 'stable'
+      - run: flutter pub get
+      - run: flutter build apk --release --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: 'stable'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsqlite3-dev
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - run: |
+          mkdir -p dist_pkg/bundle
+          cp -a build/linux/x64/release/bundle/. dist_pkg/bundle/
+          cp packaging/linux/install.sh packaging/linux/robo-olymp-theory.desktop dist_pkg/
+          tar -C dist_pkg -czf RoboOlympTheory-linux-x86_64.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64-bundle
+          path: RoboOlympTheory-linux-x86_64.tar.gz
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: 'stable'
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Package Portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath RoboOlympTheory-windows-x86_64-portable.zip
+      - name: Build Inno Setup Installer
+        shell: pwsh
+        run: |
+          mkdir dist -Force
+          iscc packaging/windows/installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: |
+            RoboOlympTheory-windows-x86_64-portable.zip
+            dist/RoboOlympTheory-Setup-win-x64.exe

@@ -1,0 +1,8 @@
+FROM archlinux:latest
+
+RUN pacman -Syu --noconfirm && \
+    pacman -S --noconfirm \
+      clang cmake ninja gtk3 pkgconf sqlite xz git curl tar gzip && \
+    pacman -Scc --noconfirm
+
+RUN pacman -Sy --noconfirm which file && pacman -Scc --noconfirm

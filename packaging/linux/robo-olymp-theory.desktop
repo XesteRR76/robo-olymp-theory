@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RoboOlymp Theory
+Name[ru]=RoboOlymp Theory — Подготовка к ВсОШ
+Comment=Offline preparation for All-Russian Robotics Olympiad (theoretical round, 11th grade, Arduino C++)
+Comment[ru]=Офлайн-подготовка к теоретическому туру ВсОШ по робототехнике (11 класс, Arduino C++)
+Exec=robo-olymp-theory %U
+Icon=robo-olymp-theory
+Terminal=false
+Categories=Education;Science;Robotics;
+Keywords=robotics;olympiad;vsosh;arduino;electronics;
+StartupNotify=true
+StartupWMClass=robo_olymp_theory

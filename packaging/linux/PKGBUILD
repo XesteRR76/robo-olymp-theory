@@ -1,0 +1,28 @@
+# Maintainer: RoboOlymp Theory Contributors
+pkgname=robo-olymp-theory
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Offline All-Russian Robotics Olympiad (theoretical round) trainer with interactive simulators"
+arch=('x86_64')
+url="https://example.invalid/robo-olymp-theory"
+license=('MIT')
+depends=('gtk3' 'sqlite')
+optdepends=('gcc: compile and run Arduino C++ snippets locally')
+source=("RoboOlympTheory-linux-x86_64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  install -d "${pkgdir}/opt/${pkgname}"
+  cp -a "${srcdir}/bundle/." "${pkgdir}/opt/${pkgname}/"
+
+  install -d "${pkgdir}/usr/bin"
+  cat > "${pkgdir}/usr/bin/${pkgname}" <<'EOF'
+#!/usr/bin/env bash
+export GDK_BACKEND="${GDK_BACKEND:-wayland,x11}"
+exec /opt/robo-olymp-theory/robo_olymp_theory "$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/${pkgname}"
+
+  install -Dm644 "${srcdir}/robo-olymp-theory.desktop" \
+    "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+}
